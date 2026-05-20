@@ -1,0 +1,25 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="140" y1="80" x2="900" y2="950" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/><stop offset="0.45" stop-color="#06B6D4"/><stop offset="1" stop-color="#22C55E"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(296 208) rotate(52) scale(540 420)">
+      <stop stop-color="white" stop-opacity="0.48"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="34" stdDeviation="42" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="#080B12"/>
+  <rect x="58" y="58" width="908" height="908" rx="190" fill="url(#bg)" filter="url(#shadow)"/>
+  <rect x="58" y="58" width="908" height="908" rx="190" fill="url(#shine)"/>
+  <path d="M280 670C326.944 670 365 631.944 365 585C365 538.056 326.944 500 280 500C233.056 500 195 538.056 195 585C195 631.944 233.056 670 280 670Z" stroke="white" stroke-width="48"/>
+  <path d="M744 670C790.944 670 829 631.944 829 585C829 538.056 790.944 500 744 500C697.056 500 659 538.056 659 585C659 631.944 697.056 670 744 670Z" stroke="white" stroke-width="48"/>
+  <path d="M365 584H474L535 456H631L744 584" stroke="white" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M474 584L385 430H312" stroke="white" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M631 456L684 390H748" stroke="white" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M468 350H590" stroke="white" stroke-width="54" stroke-linecap="round"/>
+  <path d="M527 247C527 247 433 351 433 431C433 496 476 538 527 538C578 538 621 496 621 431C621 351 527 247 527 247Z" fill="#080B12" fill-opacity="0.84" stroke="white" stroke-width="36" stroke-linejoin="round"/>
+  <path d="M516 371H558C574 371 588 385 588 401C588 418 574 431 558 431H516V371Z" stroke="white" stroke-width="28" stroke-linejoin="round"/>
+  <path d="M516 431H582" stroke="white" stroke-width="28" stroke-linecap="round"/>
+</svg>

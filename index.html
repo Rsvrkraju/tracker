@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bike Fuel & Earnings Tracker</title>
+  <meta name="description" content="Premium offline bike fuel, mileage, salary, refuel, service, and daily earnings tracker." />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bike Tracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <meta property="og:title" content="Bike Fuel & Earnings Tracker" />
+  <meta property="og:description" content="Track bike mileage, petrol cost, work earnings, advance salary, service reminders, and weekly/monthly reports." />
+  <meta property="og:image" content="./assets/og-image.png" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-2: #0d1322;
+      --card: rgba(255,255,255,0.085);
+      --card-2: rgba(255,255,255,0.12);
+      --line: rgba(255,255,255,0.14);
+      --text: #f6f7fb;
+      --muted: #9aa6bd;
+      --soft: #d9e2f7;
+      --brand: #8b5cf6;
+      --brand-2: #06b6d4;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --shadow: 0 22px 70px rgba(0,0,0,0.38);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(139,92,246,0.28), transparent 34rem),
+        radial-gradient(circle at top right, rgba(6,182,212,0.24), transparent 32rem),
+        radial-gradient(circle at bottom left, rgba(34,197,94,0.12), transparent 25rem),
+        linear-gradient(135deg, var(--bg), var(--bg-2));
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -0.01em;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent 78%);
+    }
+
+    .wrap {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .setup-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .setup-card {
+      width: min(560px, 100%);
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(24px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .setup-card::after,
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -70px;
+      top: -70px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.7), rgba(6,182,212,0.55));
+      filter: blur(2px);
+      opacity: 0.48;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: var(--soft);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 0.98;
+      margin-bottom: 14px;
+      letter-spacing: -0.055em;
+    }
+
+    h2 {
+      font-size: 23px;
+      margin-bottom: 6px;
+      letter-spacing: -0.035em;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--soft);
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .tiny { font-size: 12px; color: var(--muted); }
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+
+    .hero {
+      position: relative;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.065));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .metric {
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.075);
+      border-radius: 22px;
+      min-height: 110px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .metric .value {
+      margin-top: 12px;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.045em;
+    }
+
+    .metric .sub {
+      margin-top: 7px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(150deg, rgba(255,255,255,0.105), rgba(255,255,255,0.052));
+      box-shadow: 0 14px 44px rgba(0,0,0,0.23);
+      backdrop-filter: blur(18px);
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .wide { grid-column: 1 / -1; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .icon {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.85), rgba(6,182,212,0.72));
+      box-shadow: 0 14px 32px rgba(6,182,212,0.15);
+      font-size: 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+
+    label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--soft);
+      text-transform: uppercase;
+      letter-spacing: 0.075em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(4,7,14,0.52);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.18s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(6,182,212,0.72);
+      box-shadow: 0 0 0 4px rgba(6,182,212,0.12);
+      background: rgba(4,7,14,0.72);
+    }
+
+    input[readonly] {
+      color: #cbd5e1;
+      background: rgba(255,255,255,0.055);
+      cursor: not-allowed;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 17px;
+      padding: 13px 16px;
+      color: white;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      cursor: pointer;
+      font-weight: 850;
+      letter-spacing: -0.01em;
+      box-shadow: 0 16px 36px rgba(6,182,212,0.18);
+      transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+      min-height: 47px;
+    }
+
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn:active { transform: translateY(0); }
+    .btn.secondary {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: none;
+    }
+    .btn.danger {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      box-shadow: 0 16px 36px rgba(239,68,68,0.14);
+    }
+    .btn.good {
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+    }
+    .btn.full { width: 100%; margin-top: 12px; }
+
+    .inline-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 20px;
+      background: rgba(255,255,255,0.064);
+    }
+
+    .result-row, .list-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .result-row:last-child, .list-row:last-child { border-bottom: 0; }
+
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    .pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.075);
+      border: 1px solid rgba(255,255,255,0.11);
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.045);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.055);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-stat {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.065);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .mini-stat span { display: block; color: var(--muted); font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: .075em; }
+    .mini-stat strong { display: block; margin-top: 8px; font-size: 22px; letter-spacing: -0.04em; }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .bar > div {
+      height: 100%;
+      width: var(--w, 0%);
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      border-radius: inherit;
+    }
+
+    .empty {
+      padding: 16px;
+      color: var(--muted);
+      border: 1px dashed rgba(255,255,255,0.15);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.035);
+    }
+
+    .active-fuel-card {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.055);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(120px);
+      opacity: 0;
+      z-index: 30;
+      background: rgba(15,23,42,0.92);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: white;
+      padding: 13px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      transition: 0.25s ease;
+      font-weight: 800;
+      max-width: calc(100% - 24px);
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+
+    .readonly-pill {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(255,255,255,0.07);
+      color: var(--soft);
+      font-weight: 800;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(18px);
+    }
+
+    .modal-card {
+      width: min(460px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.075));
+      box-shadow: var(--shadow);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-card::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      right: -60px;
+      top: -60px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.65), rgba(6,182,212,0.45));
+      opacity: 0.5;
+    }
+
+    .modal-content { position: relative; z-index: 1; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .modal-actions .btn { flex: 1; }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 22px;
+      font-size: 13px;
+    }
+
+
+
+    .optional-tag {
+      color: var(--muted);
+      font-weight: 750;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .notice {
+      padding: 14px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(6,182,212,0.22);
+      background: linear-gradient(135deg, rgba(6,182,212,0.11), rgba(139,92,246,0.08));
+      color: var(--soft);
+      line-height: 1.55;
+    }
+
+    .chart-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 92px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .chart-label {
+      color: var(--muted);
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chart-track {
+      height: 13px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .chart-fill {
+      height: 100%;
+      width: var(--w, 0%);
+      min-width: 3px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(139,92,246,0.92), rgba(6,182,212,0.92));
+    }
+
+    .chart-value {
+      text-align: right;
+      color: var(--soft);
+      font-weight: 900;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-card.large { width: min(720px, 100%); }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    @media (max-width: 760px) {
+      .split-grid, .report-grid { grid-template-columns: 1fr; }
+      .chart-row { grid-template-columns: 82px 1fr 76px; gap: 8px; }
+    }
+
+    @media (max-width: 980px) {
+      .metric-grid, .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { grid-template-columns: 1fr; }
+      .hero-top { flex-direction: column; }
+      .hero-actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 20px, 1240px); padding-top: 12px; }
+      .hero, .card, .setup-card { border-radius: 24px; padding: 18px; }
+      .metric-grid, .summary-grid, .form-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 36px; }
+      .hero-actions, .inline-actions { width: 100%; }
+      .hero-actions .btn, .inline-actions .btn { flex: 1; }
+    }
+
+    .checkbox-field {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 800;
+    }
+    .check-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: #f8c866;
+    }
+    .hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "premiumBikeFuelEarningsTracker_v3";
+  const LEGACY_STORAGE_KEYS = [
+    "premiumBikeFuelEarningsTracker_v2",
+    "premiumBikeFuelEarningsTracker_v1",
+    "premiumBikeFuelEarningsTracker",
+    "bikeFuelEarningsTracker",
+    "fuelEarningsTracker"
+  ];
+  const app = document.getElementById("app");
+  const toast = document.getElementById("toast");
+  let deferredInstallPrompt = null;
+
+  const defaultState = () => ({
+    setupComplete: false,
+    mileage: null,
+    initialMeter: null,
+    lastMeter: null,
+    lastFuelPrice: null,
+    dailyTarget: null,
+    serviceIntervalKm: 2500,
+    lastServiceMeter: null,
+    lastWeeklyReportDate: null,
+    dailyLogs: [],
+    refuels: []
+  });
+
+  let state = loadState();
+  setupPWA();
+
+  function normalizeState(loaded) {
+    const base = { ...defaultState(), ...(loaded || {}) };
+    base.dailyLogs = Array.isArray(base.dailyLogs) ? base.dailyLogs : [];
+    base.refuels = Array.isArray(base.refuels) ? base.refuels : [];
+    base.serviceIntervalKm = Number(base.serviceIntervalKm || 2500);
+    if (base.serviceIntervalKm <= 0) base.serviceIntervalKm = 2500;
+    if (base.dailyTarget !== null && Number(base.dailyTarget) <= 0) base.dailyTarget = null;
+    if (base.lastServiceMeter !== null && !Number.isFinite(Number(base.lastServiceMeter))) base.lastServiceMeter = null;
+    base.dailyLogs = base.dailyLogs.map(log => {
+      const km = Math.max(0, Number(log.km || 0));
+      let rideType = ["work", "personal", "mixed"].includes(log.rideType) ? log.rideType : null;
+      let personalKm = clamp(Number(log.personalKm || 0), 0, km);
+      let workKm = Math.max(0, Number(log.workKm ?? (km - personalKm)));
+      if (!rideType) {
+        rideType = personalKm > 0 && workKm > 0 ? "mixed" : (personalKm > 0 && workKm <= 0 ? "personal" : "work");
+      }
+      if (rideType === "personal") {
+        personalKm = km;
+        workKm = 0;
+      } else if (rideType === "work") {
+        personalKm = 0;
+        workKm = km;
+      } else {
+        personalKm = clamp(personalKm, 0, km);
+        workKm = Math.max(0, km - personalKm);
+      }
+      const petrolCost = Number(log.petrolCost || 0);
+      const petrolLiters = Number(log.petrolLiters || 0);
+      const workRatio = km > 0 ? workKm / km : 0;
+      const personalRatio = km > 0 ? personalKm / km : 0;
+      const earning = rideType === "personal" ? 0 : Number(log.earning || 0);
+      const advanceAmount = rideType === "personal" ? 0 : Number(log.advanceAmount || 0);
+      return {
+        ...log,
+        rideType,
+        earning,
+        advanceAmount,
+        personalKm,
+        workKm,
+        workPetrolCost: Number(log.workPetrolCost ?? petrolCost * workRatio),
+        personalPetrolCost: Number(log.personalPetrolCost ?? petrolCost * personalRatio),
+        workPetrolLiters: Number(log.workPetrolLiters ?? petrolLiters * workRatio),
+        personalPetrolLiters: Number(log.personalPetrolLiters ?? petrolLiters * personalRatio)
+      };
+    });
+    return base;
+  }
+
+  function loadState() {
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const key of LEGACY_STORAGE_KEYS) {
+          raw = localStorage.getItem(key);
+          if (raw) break;
+        }
+      }
+      if (!raw) return defaultState();
+      return normalizeState(JSON.parse(raw));
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState(skipRender = false) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!skipRender) render();
+  }
+
+  function setupPWA() {
+    // GitHub Pages safe PWA setup. This caches app files only.
+    // Reset app never deletes service workers/caches, so installed app remains safe.
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    const btn = document.getElementById("installAppBtn");
+    if (btn) btn.disabled = false;
+  });
+
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDate(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0);
+  }
+
+  function formatDateObj(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function addDays(dateStr, days) {
+    const d = parseDate(dateStr);
+    d.setDate(d.getDate() + days);
+    return formatDateObj(d);
+  }
+
+  function startOfWeek(dateStr) {
+    const d = parseDate(dateStr);
+    const day = d.getDay();
+    const diff = (day + 6) % 7;
+    d.setDate(d.getDate() - diff);
+    return formatDateObj(d);
+  }
+
+  function monthKey(dateStr) {
+    return dateStr.slice(0, 7);
+  }
+
+  function monthStart(dateStr) {
+    return `${dateStr.slice(0, 7)}-01`;
+  }
+
+  function monthEnd(dateStr) {
+    const [y, m] = dateStr.slice(0, 7).split("-").map(Number);
+    return formatDateObj(new Date(y, m, 0, 12, 0, 0));
+  }
+
+  function inRange(dateStr, start, end) {
+    return dateStr >= start && dateStr <= end;
+  }
+
+  function money(n) {
+    const value = Number(n || 0);
+    return "₹" + value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+
+  function num(n, decimals = 1) {
+    const value = Number(n || 0);
+    return value.toLocaleString("en-IN", { maximumFractionDigits: decimals, minimumFractionDigits: 0 });
+  }
+
+  function id() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function safeNumber(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function clamp(value, min = 0, max = 100) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function salaryReceiving(logOrTotals) {
+    return Number(logOrTotals.earning ?? logOrTotals.earnings ?? 0) - Number(logOrTotals.advanceAmount ?? logOrTotals.advance ?? 0);
+  }
+
+  function rideTypeLabel(type) {
+    if (type === "personal") return "Personal ride";
+    if (type === "mixed") return "Mixed day";
+    return "Work day";
+  }
+
+  function selectedRideType() {
+    return document.getElementById("isPersonalRide")?.checked ? "personal" : "work";
+  }
+
+  function syncRideModeFields() {
+    const type = selectedRideType();
+    const earningWrap = document.getElementById("earningWrap");
+    const advanceWrap = document.getElementById("advanceWrap");
+    const earningInput = document.getElementById("earning");
+    const advanceInput = document.getElementById("advanceAmount");
+
+    if (earningWrap) earningWrap.style.display = type === "personal" ? "none" : "block";
+    if (advanceWrap) advanceWrap.style.display = type === "personal" ? "none" : "block";
+
+    if (earningInput) {
+      earningInput.required = false;
+      earningInput.disabled = type === "personal";
+      if (type === "personal") earningInput.value = "";
+    }
+    if (advanceInput) {
+      advanceInput.disabled = type === "personal";
+      if (type === "personal") advanceInput.value = "";
+    }
+    updateDailyPreview();
+  }
+
+  function getLogSplit(log) {
+    const km = Math.max(0, Number(log.km || 0));
+    const type = log.rideType || "work";
+    let personalKm = clamp(Number(log.personalKm || 0), 0, km);
+    let workKm = Math.max(0, Number(log.workKm ?? (km - personalKm)));
+    if (type === "personal") {
+      personalKm = km;
+      workKm = 0;
+    } else if (type === "work") {
+      personalKm = 0;
+      workKm = km;
+    } else {
+      personalKm = clamp(personalKm, 0, km);
+      workKm = Math.max(0, km - personalKm);
+    }
+    const petrolCost = Number(log.petrolCost || 0);
+    const petrolLiters = Number(log.petrolLiters || 0);
+    const workRatio = km > 0 ? workKm / km : 0;
+    const personalRatio = km > 0 ? personalKm / km : 0;
+    return {
+      km,
+      workKm,
+      personalKm,
+      petrolCost,
+      petrolLiters,
+      workPetrolCost: Number(log.workPetrolCost ?? petrolCost * workRatio),
+      personalPetrolCost: Number(log.personalPetrolCost ?? petrolCost * personalRatio),
+      workPetrolLiters: Number(log.workPetrolLiters ?? petrolLiters * workRatio),
+      personalPetrolLiters: Number(log.personalPetrolLiters ?? petrolLiters * personalRatio)
+    };
+  }
+
+  function earningPerKm(logOrTotals) {
+    const earning = Number(logOrTotals.earning ?? logOrTotals.earnings ?? logOrTotals.profit ?? 0);
+    const km = Number(logOrTotals.workKm ?? logOrTotals.km ?? 0);
+    return km > 0 ? earning / km : 0;
+  }
+
+  function finalNet(logOrTotals) {
+    return salaryReceiving(logOrTotals) - Number(logOrTotals.workPetrolCost ?? logOrTotals.petrolCost ?? 0);
+  }
+
+  function recalcDailyFuelCosts() {
+    if (!state.mileage || state.mileage <= 0) return;
+    state.dailyLogs = state.dailyLogs.map(log => {
+      const km = Number(log.km || 0);
+      const type = log.rideType || "work";
+      let personalKm = clamp(Number(log.personalKm || 0), 0, km);
+      let workKm = Math.max(0, km - personalKm);
+      if (type === "personal") {
+        personalKm = km;
+        workKm = 0;
+      } else if (type === "work") {
+        personalKm = 0;
+        workKm = km;
+      }
+      const petrolPriceUsed = Number(log.petrolPriceUsed || 0);
+      const petrolLiters = km / state.mileage;
+      const petrolCost = petrolLiters * petrolPriceUsed;
+      const workPetrolLiters = workKm / state.mileage;
+      const personalPetrolLiters = personalKm / state.mileage;
+      const workPetrolCost = workPetrolLiters * petrolPriceUsed;
+      const personalPetrolCost = personalPetrolLiters * petrolPriceUsed;
+      const earning = type === "personal" ? 0 : Number(log.earning || 0);
+      const advanceAmount = type === "personal" ? 0 : Number(log.advanceAmount || 0);
+      return { ...log, rideType: type, earning, advanceAmount, personalKm, workKm, petrolLiters, petrolCost, workPetrolLiters, personalPetrolLiters, workPetrolCost, personalPetrolCost };
+    });
+  }
+
+  function sortedDailyLogs() {
+    return [...state.dailyLogs].sort((a, b) => b.date.localeCompare(a.date) || String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  }
+
+  function sortedRefuels() {
+    return [...state.refuels].sort((a, b) => b.date.localeCompare(a.date) || String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  }
+
+  function validMeterValue(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+
+  function latestMeterFromRecords() {
+    const values = [];
+    const initial = validMeterValue(state.initialMeter);
+    if (initial !== null) values.push(initial);
+
+    state.dailyLogs.forEach(log => {
+      const end = validMeterValue(log.endMeter);
+      if (end !== null) values.push(end);
+    });
+
+    state.refuels.forEach(refuel => {
+      const ended = validMeterValue(refuel.endMeter);
+      const started = validMeterValue(refuel.startMeter);
+      if (ended !== null) values.push(ended);
+      if (started !== null) values.push(started);
+    });
+
+    return values.length ? Math.max(...values) : null;
+  }
+
+  function currentMeter() {
+    const derived = latestMeterFromRecords();
+    if (derived !== null) return derived;
+    const saved = validMeterValue(state.lastMeter);
+    return saved !== null ? saved : null;
+  }
+
+  function recomputeLastMeter() {
+    const latest = latestMeterFromRecords();
+    state.lastMeter = latest !== null ? latest : null;
+  }
+
+  function activeFuelRangeStats() {
+    const active = state.refuels
+      .filter(r => r.status === "active")
+      .sort((a, b) => b.date.localeCompare(a.date) || String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+    if (!active.length) {
+      return { ready: false, remaining: null, expectedRange: 0, used: 0, message: "Add refuel", detail: "No active fuel entry" };
+    }
+
+    const refuel = active[0];
+    const mileage = Number(state.mileage || 0);
+    const expectedRange = Number(refuel.liters || 0) * mileage;
+    const start = validMeterValue(refuel.startMeter);
+    const meter = currentMeter();
+    const used = start !== null && meter !== null ? Math.max(0, meter - start) : 0;
+    const remaining = Math.max(0, expectedRange - used);
+
+    let detail = start === null ? "Set fill meter for exact range" : `Used ${num(used, 1)} km from this fuel`;
+    let message = expectedRange > 0 ? `${num(remaining, 1)} km left` : "Add refuel amount";
+    if (expectedRange > 0 && remaining <= 0) {
+      message = "Fuel range finished";
+      detail = "Mark fuel ended to update mileage";
+    }
+
+    return { ready: true, remaining, expectedRange, used, refuel, message, detail };
+  }
+
+  function periodStats(start, end) {
+    const logs = state.dailyLogs.filter(l => inRange(l.date, start, end));
+    const refuels = state.refuels.filter(r => inRange(r.date, start, end));
+    const totals = logs.reduce((acc, l) => {
+      const split = getLogSplit(l);
+      acc.km += split.km;
+      acc.workKm += split.workKm;
+      acc.personalKm += split.personalKm;
+      acc.earnings += Number(l.earning || 0);
+      acc.advance += Number(l.advanceAmount || 0);
+      acc.petrolCost += split.petrolCost;
+      acc.workPetrolCost += split.workPetrolCost;
+      acc.personalPetrolCost += split.personalPetrolCost;
+      acc.liters += split.petrolLiters;
+      acc.workPetrolLiters += split.workPetrolLiters;
+      acc.personalPetrolLiters += split.personalPetrolLiters;
+      return acc;
+    }, { km: 0, workKm: 0, personalKm: 0, earnings: 0, advance: 0, petrolCost: 0, workPetrolCost: 0, personalPetrolCost: 0, liters: 0, workPetrolLiters: 0, personalPetrolLiters: 0 });
+    totals.actualRefuelSpend = refuels.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+    totals.profit = totals.earnings;
+    totals.salaryReceiving = totals.earnings - totals.advance;
+    totals.payable = totals.salaryReceiving;
+    totals.cashReceived = totals.salaryReceiving;
+    totals.earningPerKm = totals.workKm > 0 ? totals.earnings / totals.workKm : 0;
+    totals.workLogs = logs.filter(l => (l.rideType || "work") === "work").length;
+    totals.personalLogs = logs.filter(l => l.rideType === "personal").length;
+    totals.mixedLogs = logs.filter(l => l.rideType === "mixed").length;
+    totals.finalAfterPetrol = totals.salaryReceiving - totals.workPetrolCost;
+    totals.finalAfterWorkPetrol = totals.finalAfterPetrol;
+    totals.finalAfterTotalPetrol = totals.salaryReceiving - totals.petrolCost;
+    totals.netAfterPetrol = totals.finalAfterPetrol;
+    totals.finalAfterActualRefuel = totals.salaryReceiving - totals.actualRefuelSpend;
+    totals.days = logs.length;
+    totals.avgDailyEarning = logs.length ? totals.earnings / logs.length : 0;
+    return totals;
+  }
+
+  function allTimeStats() {
+    return periodStats("0000-01-01", "9999-12-31");
+  }
+
+  function groupByWeek() {
+    const map = new Map();
+    state.dailyLogs.forEach(log => {
+      const key = startOfWeek(log.date);
+      if (!map.has(key)) map.set(key, periodStats(key, addDays(key, 6)));
+    });
+    state.refuels.forEach(refuel => {
+      const key = startOfWeek(refuel.date);
+      if (!map.has(key)) map.set(key, periodStats(key, addDays(key, 6)));
+    });
+    return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  }
+
+  function groupByMonth() {
+    const map = new Map();
+    state.dailyLogs.forEach(log => {
+      const key = monthKey(log.date);
+      if (!map.has(key)) map.set(key, periodStats(`${key}-01`, monthEnd(`${key}-01`)));
+    });
+    state.refuels.forEach(refuel => {
+      const key = monthKey(refuel.date);
+      if (!map.has(key)) map.set(key, periodStats(`${key}-01`, monthEnd(`${key}-01`)));
+    });
+    return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  }
+
+  function fuelPriceForToday() {
+    return state.lastFuelPrice || (state.refuels.length ? sortedRefuels()[0].petrolPrice : 0);
+  }
+
+  function mileageStats() {
+    const ended = state.refuels.filter(r => r.status === "ended" && Number(r.actualMileage) > 0);
+    if (!ended.length) return { count: 0, best: 0, worst: 0, average: 0, latest: Number(state.mileage || 0) };
+    const miles = ended.map(r => Number(r.actualMileage));
+    return {
+      count: ended.length,
+      best: Math.max(...miles),
+      worst: Math.min(...miles),
+      average: miles.reduce((a, b) => a + b, 0) / miles.length,
+      latest: Number(state.mileage || miles.at(-1) || 0)
+    };
+  }
+
+  function serviceStats() {
+    const meter = currentMeter();
+    const interval = Number(state.serviceIntervalKm || 2500);
+    const lastService = state.lastServiceMeter === null || state.lastServiceMeter === undefined ? null : Number(state.lastServiceMeter);
+    if (meter === null || lastService === null || interval <= 0) {
+      return { ready: false, meter, interval, lastService, used: 0, remaining: interval, pct: 0, message: "Set last service meter to start reminders." };
+    }
+    const used = Math.max(0, meter - lastService);
+    const remaining = interval - used;
+    const pct = clamp((used / interval) * 100, 0, 100);
+    return {
+      ready: true,
+      meter,
+      interval,
+      lastService,
+      used,
+      remaining,
+      pct,
+      message: remaining <= 0 ? "Service due now" : `${num(remaining, 1)} km left for service`
+    };
+  }
+
+  function render() {
+    state = normalizeState(state);
+    if (!state.setupComplete) return renderSetup();
+    return renderApp();
+  }
+
+  function renderSetup() {
+    app.innerHTML = `
+      <main class="setup-shell">
+        <section class="setup-card">
+          <div class="badge">🏍️ Premium bike calculator</div>
+          <h1 style="margin-top:18px;">Set up your mileage first.</h1>
+          <p class="muted" style="font-size:16px; line-height:1.65; max-width:46ch;">Enter your bike mileage per liter. The app will use this for petrol cost, low-fuel range, daily target, service reminder, weekly report, and monthly report.</p>
+          <form id="setupForm" style="margin-top:22px; position:relative; z-index:1;">
+            <div class="field">
+              <label for="mileage">Bike mileage / liter</label>
+              <input id="mileage" type="number" step="0.1" min="1" placeholder="Example: 45" required />
+            </div>
+            <button class="btn full" type="submit">Start tracking</button>
+          </form>
+          <p class="tiny" style="margin-top:14px; position:relative; z-index:1;">Your data saves only in this browser using local storage. No internet needed.</p>
+        </section>
+      </main>
+    `;
+    document.getElementById("setupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const mileage = safeNumber(document.getElementById("mileage").value);
+      if (mileage <= 0) return showToast("Enter a valid mileage.");
+      state.mileage = mileage;
+      state.setupComplete = true;
+      saveState();
+      showToast("Setup complete. Ready to track.");
+    });
+  }
+
+  function renderApp() {
+    const today = todayISO();
+    const weekStart = startOfWeek(today);
+    const weekEnd = addDays(weekStart, 6);
+    const currentMonthStart = monthStart(today);
+    const currentMonthEnd = monthEnd(today);
+    const week = periodStats(weekStart, weekEnd);
+    const month = periodStats(currentMonthStart, currentMonthEnd);
+    const all = allTimeStats();
+    const activeRefuels = state.refuels.filter(r => r.status === "active");
+    const dailyStart = currentMeter();
+    const defaultFuelPrice = fuelPriceForToday();
+    const mStats = mileageStats();
+    const sStats = serviceStats();
+    const rangeStats = activeFuelRangeStats();
+    const latestMeter = currentMeter();
+    const todayLogs = state.dailyLogs.filter(l => l.date === today);
+    const target = Number(state.dailyTarget || 0);
+    const targetEarned = todayLogs.reduce((sum, log) => sum + Number(log.earning || 0), 0);
+    const targetPct = target > 0 ? clamp((targetEarned / target) * 100, 0, 100) : 0;
+
+    app.innerHTML = `
+      <main class="wrap">
+        <section class="hero">
+          <div class="hero-top">
+            <div>
+              <div class="badge">⚡ Premium ride finance dashboard</div>
+              <h1 style="margin-top:16px;">Bike Fuel & Earnings Tracker</h1>
+              <p class="muted" style="font-size:16px; line-height:1.6; max-width:72ch;">Track fuel, mileage, work/personal ride checkbox, per-km earning, salary receiving, service reminders, weekly reports, monthly reports, and install it like an app.</p>
+              <div class="pill-row">
+                <span class="pill">Mileage: ${num(state.mileage, 1)} km/L</span>
+                <span class="pill">Latest meter: ${latestMeter === null ? "Not set" : num(latestMeter, 1) + " km"}</span>
+                <span class="pill">Can ride more: ${rangeStats.remaining === null ? rangeStats.message : rangeStats.message}</span>
+                <span class="pill">Fuel price: ${defaultFuelPrice ? money(defaultFuelPrice) + "/L" : "Add refuel"}</span>
+                <span class="pill">Target: ${target ? money(target) + "/day" : "Not set"}</span>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn secondary" id="exportBtn" type="button">Export backup</button>
+              <label class="btn secondary" style="display:inline-grid; place-items:center; cursor:pointer;">
+                Import backup
+                <input id="importFile" type="file" accept="application/json" style="display:none" />
+              </label>
+              <button class="btn secondary" id="editMileageBtn" type="button">Edit mileage</button>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="label">Can ride more</div>
+              <div class="value ${rangeStats.remaining !== null && rangeStats.remaining <= 20 ? "warn" : "good"}">${rangeStats.remaining === null ? "—" : num(rangeStats.remaining, 1) + " km"}</div>
+              <div class="sub">${rangeStats.detail}</div>
+            </div>
+            <div class="metric">
+              <div class="label">This week profit</div>
+              <div class="value">${money(week.profit)}</div>
+              <div class="sub">Advance included • ${num(week.workKm || week.km, 1)} work km</div>
+            </div>
+            <div class="metric">
+              <div class="label">Advance salary</div>
+              <div class="value ${week.advance > 0 ? "warn" : ""}">${money(week.advance)}</div>
+              <div class="sub">Shown separately, not added extra</div>
+            </div>
+            <div class="metric">
+              <div class="label">Salary receiving</div>
+              <div class="value ${week.salaryReceiving >= 0 ? "good" : "bad"}">${money(week.salaryReceiving)}</div>
+              <div class="sub">Profit minus advance</div>
+            </div>
+            <div class="metric">
+              <div class="label">Per-km earning</div>
+              <div class="value good">${week.earningPerKm ? money(week.earningPerKm) : "—"}</div>
+              <div class="sub">Profit per work km</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid">
+          <article class="card" id="dailyCard">
+            <div class="card-head">
+              <div>
+                <h2>Daily meter + earnings</h2>
+                <p class="muted">Tick personal ride when that saved meter entry is personal. You can save multiple entries on the same day, like work first and personal later.</p>
+              </div>
+              <div class="icon">📍</div>
+            </div>
+
+            <form id="dailyForm" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="dailyDate">Date</label>
+                  <input id="dailyDate" type="date" value="${today}" required />
+                </div>
+                <div class="field">
+                  <label for="startMeter">Start meter ${dailyStart === null ? "(first time only)" : "(auto from latest saved)"}</label>
+                  <input id="startMeter" type="number" step="0.1" min="0" ${dailyStart === null ? "" : "readonly"} value="${dailyStart === null ? "" : dailyStart}" placeholder="Example: 12000" required />
+                </div>
+                <div class="field">
+                  <label for="endMeter">End meter</label>
+                  <input id="endMeter" type="number" step="0.1" min="0" placeholder="Example: 12125" required />
+                </div>
+                <div class="field checkbox-field">
+                  <label class="check-row" for="isPersonalRide">
+                    <input id="isPersonalRide" type="checkbox" />
+                    <span>Tick if this is a personal ride</span>
+                  </label>
+                  <p class="hint">When ticked, this entry saves separately as personal and will not ask for work earnings or advance.</p>
+                </div>
+                <div class="field" id="earningWrap">
+                  <label for="earning">Work profit / earning</label>
+                  <input id="earning" type="number" step="1" min="0" placeholder="Example: 950" />
+                </div>
+                <div class="field" id="advanceWrap">
+                  <label for="advanceAmount">Advance salary taken <span class="optional-tag">optional</span></label>
+                  <input id="advanceAmount" type="number" step="1" min="0" placeholder="Leave blank if none" />
+                </div>
+                <div class="field">
+                  <label>Petrol price used</label>
+                  <div class="readonly-pill">${defaultFuelPrice ? money(defaultFuelPrice) + "/L from latest refuel" : "Add a refuel first"}</div>
+                </div>
+              </div>
+              <button class="btn full" type="submit">Save daily summary</button>
+            </form>
+
+            <div id="dailyPreview" class="result-box">
+              <div class="result-row"><span class="muted">Travel preview</span><strong>Enter readings</strong></div>
+              <div class="result-row"><span class="muted">Ride type</span><strong>Work day by default</strong></div>
+              <div class="result-row"><span class="muted">Petrol cost preview</span><strong>${defaultFuelPrice ? money(0) : "Add refuel first"}</strong></div>
+            </div>
+          </article>
+
+          <article class="card" id="refuelCard">
+            <div class="card-head">
+              <div>
+                <h2>Refueling</h2>
+                <p class="muted">Add petrol price and amount filled. Liters, expected range, and low-fuel estimate are calculated automatically.</p>
+              </div>
+              <div class="icon">⛽</div>
+            </div>
+
+            <form id="refuelForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="refuelDate">Date</label>
+                  <input id="refuelDate" type="date" value="${today}" required />
+                </div>
+                <div class="field">
+                  <label for="petrolPrice">Petrol price / liter</label>
+                  <input id="petrolPrice" type="number" step="0.01" min="1" value="${defaultFuelPrice || ""}" placeholder="Example: 108" required />
+                </div>
+                <div class="field">
+                  <label for="fillAmount">Filled amount</label>
+                  <input id="fillAmount" type="number" step="1" min="1" placeholder="Example: 500" required />
+                </div>
+                <div class="field">
+                  <label for="fillMeter">Meter reading at fill <span class="optional-tag">auto</span></label>
+                  <input id="fillMeter" type="number" step="0.1" min="0" value="${latestMeter ?? ""}" placeholder="Auto from latest meter" />
+                </div>
+              </div>
+              <button class="btn full" type="submit">Save refuel</button>
+            </form>
+
+            <div id="refuelPreview" class="result-box">
+              <div class="result-row"><span class="muted">Liters</span><strong>0 L</strong></div>
+              <div class="result-row"><span class="muted">Expected range</span><strong>0 km</strong></div>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Daily target</h2>
+                <p class="muted">Set a target and the app will track how close you are every day.</p>
+              </div>
+              <div class="icon">🎯</div>
+            </div>
+            <div class="summary-grid">
+              ${miniStat("Daily target", target ? money(target) : "Not set")}
+              ${miniStat("Today profit", money(targetEarned))}
+              ${miniStat("Left today", target ? money(Math.max(0, target - targetEarned)) : "—")}
+              ${miniStat("Progress", target ? num(targetPct, 0) + "%" : "—", targetPct >= 100 ? "good" : "")}
+            </div>
+            <div class="bar"><div style="--w:${target ? targetPct : 0}%"></div></div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Fuel ended tracker</h2>
+                <p class="muted">When petrol finishes, add the ending meter. The app calculates real mileage and updates your bike mileage automatically.</p>
+              </div>
+              <div class="icon">🏁</div>
+            </div>
+            ${activeRefuels.length ? activeRefuels.map(renderActiveRefuel).join("") : `<div class="empty">No active refuel entries. Add a refuel first, then mark it ended when fuel finishes.</div>`}
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Service reminder + settings</h2>
+                <p class="muted">Set your service interval and last service meter. The app will warn you based on kilometers.</p>
+              </div>
+              <div class="icon">🛠️</div>
+            </div>
+            <div class="summary-grid">
+              ${miniStat("Current meter", sStats.meter === null ? "Not set" : num(sStats.meter, 1) + " km")}
+              ${miniStat("Service interval", num(sStats.interval, 0) + " km")}
+              ${miniStat("Used after service", num(sStats.used, 1) + " km")}
+              ${miniStat("Service status", sStats.message, sStats.remaining <= 0 && sStats.ready ? "bad" : "good")}
+            </div>
+            <div class="bar"><div style="--w:${sStats.pct}%"></div></div>
+            <form id="targetServiceForm" style="margin-top:16px;">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="dailyTarget">Daily earning target</label>
+                  <input id="dailyTarget" type="number" step="1" min="0" value="${state.dailyTarget || ""}" placeholder="Example: 1000" />
+                </div>
+                <div class="field">
+                  <label for="serviceIntervalKm">Service interval km</label>
+                  <input id="serviceIntervalKm" type="number" step="1" min="1" value="${state.serviceIntervalKm || 2500}" />
+                </div>
+                <div class="field">
+                  <label for="lastServiceMeter">Last service meter</label>
+                  <input id="lastServiceMeter" type="number" step="0.1" min="0" value="${state.lastServiceMeter ?? ""}" placeholder="Example: 15000" />
+                </div>
+                <div class="field">
+                  <label>&nbsp;</label>
+                  <button class="btn full" type="submit" style="margin-top:0;">Save settings</button>
+                </div>
+              </div>
+            </form>
+            <div class="inline-actions">
+              <button class="btn secondary" id="markServicedNowBtn" type="button">Mark serviced at current meter</button>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Current week and month summary</h2>
+                <p class="muted">Profit includes advance. Salary receiving means profit minus advance. Final means salary receiving minus work petrol. Personal petrol is shown separately.</p>
+              </div>
+              <div class="icon">📊</div>
+            </div>
+            <div class="summary-grid">
+              ${miniStat("Week profit", money(week.profit))}
+              ${miniStat("Week advance", money(week.advance), week.advance > 0 ? "warn" : "")}
+              ${miniStat("Week salary receiving", money(week.salaryReceiving), week.salaryReceiving >= 0 ? "good" : "bad")}
+              ${miniStat("Week final after work petrol", money(week.finalAfterPetrol), week.finalAfterPetrol >= 0 ? "good" : "bad")}
+              ${miniStat("Week per km", week.earningPerKm ? money(week.earningPerKm) + "/km" : "—", "good")}
+              ${miniStat("Month profit", money(month.profit))}
+              ${miniStat("Month advance", money(month.advance), month.advance > 0 ? "warn" : "")}
+              ${miniStat("Month salary receiving", money(month.salaryReceiving), month.salaryReceiving >= 0 ? "good" : "bad")}
+              ${miniStat("Month final after work petrol", money(month.finalAfterPetrol), month.finalAfterPetrol >= 0 ? "good" : "bad")}
+              ${miniStat("Month per km", month.earningPerKm ? money(month.earningPerKm) + "/km" : "—", "good")}
+            </div>
+            <div class="result-box">
+              <div class="result-row"><span class="muted">This week work petrol</span><strong>${money(week.workPetrolCost)}</strong></div>
+              <div class="result-row"><span class="muted">This week personal petrol</span><strong>${money(week.personalPetrolCost)}</strong></div>
+              <div class="result-row"><span class="muted">This week actual refuel cash spent</span><strong>${money(week.actualRefuelSpend)}</strong></div>
+              <div class="result-row"><span class="muted">This month work / personal petrol</span><strong>${money(month.workPetrolCost)} / ${money(month.personalPetrolCost)}</strong></div>
+              <div class="result-row"><span class="muted">All-time final after work petrol</span><strong class="${all.finalAfterPetrol >= 0 ? "good" : "bad"}">${money(all.finalAfterPetrol)}</strong></div>
+              <div class="bar"><div style="--w:${Math.min(100, Math.max(0, week.profit ? (week.salaryReceiving / week.profit) * 100 : 0))}%"></div></div>
+              <p class="tiny" style="margin:10px 0 0;">Bar shows salary receiving compared to full weekly profit after advance deduction.</p>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Per-km earning + ride split</h2>
+                <p class="muted">Tick the Personal ride checkbox in daily meter entry when the full reading is personal. Personal rides do not ask for earnings or advance.</p>
+              </div>
+              <div class="icon">₹/km</div>
+            </div>
+            <div class="summary-grid">
+              ${miniStat("Week earning / work km", week.earningPerKm ? money(week.earningPerKm) + "/km" : "—", "good")}
+              ${miniStat("Week work km", num(week.workKm, 1) + " km")}
+              ${miniStat("Week personal km", num(week.personalKm, 1) + " km", week.personalKm > 0 ? "warn" : "")}
+              ${miniStat("Week personal petrol", money(week.personalPetrolCost), week.personalPetrolCost > 0 ? "warn" : "")}
+              ${miniStat("Month earning / work km", month.earningPerKm ? money(month.earningPerKm) + "/km" : "—", "good")}
+              ${miniStat("Month work km", num(month.workKm, 1) + " km")}
+              ${miniStat("Month personal km", num(month.personalKm, 1) + " km", month.personalKm > 0 ? "warn" : "")}
+              ${miniStat("Month personal petrol", money(month.personalPetrolCost), month.personalPetrolCost > 0 ? "warn" : "")}
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Mileage performance</h2>
+                <p class="muted">Best, worst, and average mileage are calculated from completed fuel-ended entries.</p>
+              </div>
+              <div class="icon">🏆</div>
+            </div>
+            <div class="summary-grid">
+              ${miniStat("Current mileage", num(mStats.latest, 2) + " km/L")}
+              ${miniStat("Best mileage", mStats.count ? num(mStats.best, 2) + " km/L" : "—", "good")}
+              ${miniStat("Worst mileage", mStats.count ? num(mStats.worst, 2) + " km/L" : "—", mStats.count ? "bad" : "")}
+              ${miniStat("Average mileage", mStats.count ? num(mStats.average, 2) + " km/L" : "—")}
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Fuel history charts</h2>
+                <p class="muted">Simple offline charts for petrol price, mileage, and weekly petrol spending.</p>
+              </div>
+              <div class="icon">📈</div>
+            </div>
+            <div class="split-grid">
+              <div>
+                <h3>Petrol price / liter</h3>
+                ${renderFuelPriceChart()}
+              </div>
+              <div>
+                <h3>Actual mileage</h3>
+                ${renderMileageChart()}
+              </div>
+              <div>
+                <h3>Weekly work petrol</h3>
+                ${renderWeeklyPetrolChart()}
+              </div>
+              <div>
+                <h3>Weekly profit</h3>
+                ${renderWeeklyProfitChart()}
+              </div>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Auto weekly report</h2>
+                <p class="muted">Every Monday, the app opens last week’s report automatically when you open the app.</p>
+              </div>
+              <div class="icon">🗓️</div>
+            </div>
+            ${renderReportBlock("Last week", addDays(weekStart, -7), addDays(weekStart, -1))}
+            <div class="inline-actions">
+              <button class="btn secondary" id="viewWeeklyReportBtn" type="button">Open weekly report</button>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Auto monthly report</h2>
+                <p class="muted">A clean monthly report with total km, profit, advance, salary receiving, petrol, and average daily earning.</p>
+              </div>
+              <div class="icon">📅</div>
+            </div>
+            ${renderReportBlock("This month", currentMonthStart, currentMonthEnd)}
+            <div class="inline-actions">
+              <button class="btn secondary" id="viewMonthlyReportBtn" type="button">Open monthly report</button>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Install app</h2>
+                <p class="muted">Use this as a PWA when hosted or opened from a supported browser. On phone, you can also use browser menu → Add to Home Screen.</p>
+              </div>
+              <div class="icon">📱</div>
+            </div>
+            <div class="notice">For best install support, host this HTML file or open it through a local server. Your tracker still works offline as a normal HTML file.</div>
+            <div class="inline-actions">
+              <button class="btn" id="installAppBtn" type="button">Install / Add to Home Screen</button>
+            </div>
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Weekly history</h2>
+                <p class="muted">Every week grouped automatically.</p>
+              </div>
+              <div class="icon">🗓️</div>
+            </div>
+            ${renderGroupedTable(groupByWeek(), "week")}
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Monthly history</h2>
+                <p class="muted">Every month grouped automatically.</p>
+              </div>
+              <div class="icon">📅</div>
+            </div>
+            ${renderGroupedTable(groupByMonth(), "month")}
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Daily logs</h2>
+                <p class="muted">Your saved meter, profit, advance, salary receiving, and petrol summaries.</p>
+              </div>
+              <div class="icon">📒</div>
+            </div>
+            ${renderDailyTable()}
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Refuel history</h2>
+                <p class="muted">All saved refuel entries and fuel-ended mileage results. Ending a fuel entry updates your current mileage automatically.</p>
+              </div>
+              <div class="icon">🧾</div>
+            </div>
+            ${renderRefuelTable()}
+          </article>
+
+          <article class="card wide">
+            <div class="card-head">
+              <div>
+                <h2>Settings</h2>
+                <p class="muted">Use backup before clearing data.</p>
+              </div>
+              <div class="icon">⚙️</div>
+            </div>
+            <div class="inline-actions">
+              <button class="btn secondary" id="clearLastMeterBtn" type="button">Clear last meter only</button>
+              <button class="btn danger" id="resetAllBtn" type="button" onclick="return window.__bikeTrackerFactoryReset ? window.__bikeTrackerFactoryReset(event) : false">Reset full app</button>
+            </div>
+          </article>
+        </section>
+        <p class="footer-note">Made as one premium offline HTML file. Data stays inside your browser.</p>
+      </main>
+    `;
+
+    attachAppEvents();
+    updateRefuelPreview();
+    updateDailyPreview();
+    maybeShowMondayReport();
+  }
+
+  function miniStat(label, value, cls = "") {
+    return `<div class="mini-stat"><span>${label}</span><strong class="${cls}">${value}</strong></div>`;
+  }
+
+  function renderReportBlock(title, start, end) {
+    const s = periodStats(start, end);
+    return `
+      <div class="notice"><strong>${title}:</strong> ${start} to ${end}</div>
+      <div class="report-grid">
+        ${miniStat("KM traveled", num(s.km, 1) + " km")}
+        ${miniStat("Work km", num(s.workKm, 1) + " km")}
+        ${miniStat("Personal km", num(s.personalKm, 1) + " km", s.personalKm > 0 ? "warn" : "")}
+        ${miniStat("Earning / work km", s.earningPerKm ? money(s.earningPerKm) + "/km" : "—", "good")}
+        ${miniStat("Profit", money(s.profit))}
+        ${miniStat("Advance salary", money(s.advance), s.advance > 0 ? "warn" : "")}
+        ${miniStat("Salary receiving", money(s.salaryReceiving), s.salaryReceiving >= 0 ? "good" : "bad")}
+        ${miniStat("Work petrol", money(s.workPetrolCost))}
+        ${miniStat("Personal petrol", money(s.personalPetrolCost), s.personalPetrolCost > 0 ? "warn" : "")}
+        ${miniStat("Final after work petrol", money(s.finalAfterPetrol), s.finalAfterPetrol >= 0 ? "good" : "bad")}
+        ${miniStat("Logs", num(s.days, 0))}
+        ${miniStat("Avg daily earning", money(s.avgDailyEarning))}
+        ${miniStat("Actual refuel spend", money(s.actualRefuelSpend))}
+      </div>
+    `;
+  }
+
+  function renderActiveRefuel(r) {
+    const startMeterValue = r.startMeter ?? "";
+    const expectedRange = Number(r.liters || 0) * Number(state.mileage || 0);
+    const meterNow = currentMeter();
+    const used = r.startMeter !== null && r.startMeter !== undefined && meterNow !== null && meterNow >= Number(r.startMeter) ? meterNow - Number(r.startMeter) : null;
+    const remaining = used === null ? expectedRange : Math.max(0, expectedRange - used);
+    const pct = expectedRange > 0 ? clamp((remaining / expectedRange) * 100, 0, 100) : 0;
+    return `
+      <div class="active-fuel-card" data-refuel-id="${r.id}">
+        <div class="result-row"><span class="muted">Refuel date</span><strong>${r.date}</strong></div>
+        <div class="result-row"><span class="muted">Amount / liters</span><strong>${money(r.amount)} / ${num(r.liters, 2)} L</strong></div>
+        <div class="result-row"><span class="muted">Expected range</span><strong>${num(expectedRange, 1)} km</strong></div>
+        <div class="result-row"><span class="muted">Estimated range left</span><strong class="${pct <= 15 ? "bad" : pct <= 30 ? "warn" : "good"}">${used === null ? "Set fill meter" : num(remaining, 1) + " km"}</strong></div>
+        <div class="bar"><div style="--w:${pct}%"></div></div>
+        <div class="form-grid" style="margin-top:12px;">
+          <div class="field">
+            <label>Meter at fill</label>
+            <input class="activeStartMeter" type="number" step="0.1" min="0" value="${startMeterValue}" placeholder="Start meter" />
+          </div>
+          <div class="field">
+            <label>Fuel ended meter</label>
+            <input class="activeEndMeter" type="number" step="0.1" min="0" placeholder="End meter" />
+          </div>
+          <div class="field">
+            <label>Fuel ended date</label>
+            <input class="activeEndDate" type="date" value="${todayISO()}" />
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn good markFuelEndedBtn" type="button">Mark fuel ended</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGroupedTable(groups, type) {
+    if (!groups.length) return `<div class="empty">No ${type} summary yet. Add daily logs or refuels first.</div>`;
+    return `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>${type === "week" ? "Week" : "Month"}</th>
+              <th>Type</th>
+              <th>KM</th>
+              <th>Work / Personal</th>
+              <th>₹/work km</th>
+              <th>Profit</th>
+              <th>Advance</th>
+              <th>Salary receiving</th>
+              <th>Work petrol</th>
+              <th>Personal petrol</th>
+              <th>Actual refuel</th>
+              <th>Final</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${groups.map(([key, s]) => `
+              <tr>
+                <td>${type === "week" ? `${key} to ${addDays(key, 6)}` : key}</td>
+                <td>${num(s.km, 1)} km</td>
+                <td>${num(s.workKm, 1)} / ${num(s.personalKm, 1)} km</td>
+                <td>${s.earningPerKm ? money(s.earningPerKm) : "—"}</td>
+                <td>${money(s.profit)}</td>
+                <td>${money(s.advance)}</td>
+                <td>${money(s.salaryReceiving)}</td>
+                <td>${money(s.workPetrolCost)}</td>
+                <td>${money(s.personalPetrolCost)}</td>
+                <td>${money(s.actualRefuelSpend)}</td>
+                <td class="${s.finalAfterPetrol >= 0 ? "good" : "bad"}"><strong>${money(s.finalAfterPetrol)}</strong></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderDailyTable() {
+    const logs = sortedDailyLogs();
+    if (!logs.length) return `<div class="empty">No daily logs yet. Add your first start meter and end meter above.</div>`;
+    return `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Type</th>
+              <th>KM</th>
+              <th>Work / Personal</th>
+              <th>₹/work km</th>
+              <th>Profit</th>
+              <th>Advance</th>
+              <th>Salary receiving</th>
+              <th>Work petrol</th>
+              <th>Personal petrol</th>
+              <th>Final</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs.map(l => `
+              <tr>
+                <td>${l.date}</td>
+                <td>${num(l.startMeter, 1)}</td>
+                <td>${num(l.endMeter, 1)}</td>
+                <td>${rideTypeLabel(l.rideType || "work")}</td>
+                <td>${num(l.km, 1)} km</td>
+                <td>${num(getLogSplit(l).workKm, 1)} / ${num(getLogSplit(l).personalKm, 1)} km</td>
+                <td>${earningPerKm(l) ? money(earningPerKm(l)) : "—"}</td>
+                <td>${money(l.earning)}</td>
+                <td>${money(l.advanceAmount)}</td>
+                <td>${money(salaryReceiving(l))}</td>
+                <td>${money(getLogSplit(l).workPetrolCost)} <span class="tiny">(${num(getLogSplit(l).workPetrolLiters, 2)} L)</span></td>
+                <td>${money(getLogSplit(l).personalPetrolCost)} <span class="tiny">(${num(getLogSplit(l).personalPetrolLiters, 2)} L)</span></td>
+                <td class="${finalNet(l) >= 0 ? "good" : "bad"}"><strong>${money(finalNet(l))}</strong></td>
+                <td><button class="btn secondary deleteDailyBtn" data-id="${l.id}" type="button">Delete</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderRefuelTable() {
+    const refuels = sortedRefuels();
+    if (!refuels.length) return `<div class="empty">No refuel entries yet.</div>`;
+    return `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Price/L</th>
+              <th>Amount</th>
+              <th>Liters</th>
+              <th>Expected range</th>
+              <th>Status</th>
+              <th>Meter range</th>
+              <th>Actual mileage</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${refuels.map(r => `
+              <tr>
+                <td>${r.date}</td>
+                <td>${money(r.petrolPrice)}</td>
+                <td>${money(r.amount)}</td>
+                <td>${num(r.liters, 2)} L</td>
+                <td>${num(Number(r.liters || 0) * Number(state.mileage || 0), 1)} km</td>
+                <td>${r.status === "ended" ? "Ended" : "Active"}</td>
+                <td>${r.status === "ended" ? `${num(r.startMeter, 1)} → ${num(r.endMeter, 1)} (${num(r.km, 1)} km)` : (r.startMeter ? `Started at ${num(r.startMeter, 1)}` : "Not set")}</td>
+                <td>${r.status === "ended" ? `${num(r.actualMileage, 2)} km/L` : "—"}</td>
+                <td><button class="btn secondary deleteRefuelBtn" data-id="${r.id}" type="button">Delete</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderBarChart(rows, valueFn, labelFn, valueFormat) {
+    const values = rows.map(valueFn).filter(v => Number.isFinite(v));
+    const max = Math.max(...values, 1);
+    if (!rows.length) return `<div class="empty">No data yet.</div>`;
+    return `<div class="chart-list">${rows.map(row => {
+      const value = Number(valueFn(row) || 0);
+      const pct = clamp((value / max) * 100, 2, 100);
+      return `<div class="chart-row"><span class="chart-label">${labelFn(row)}</span><span class="chart-track"><span class="chart-fill" style="--w:${pct}%"></span></span><span class="chart-value">${valueFormat(value, row)}</span></div>`;
+    }).join("")}</div>`;
+  }
+
+  function renderFuelPriceChart() {
+    const rows = [...state.refuels].sort((a, b) => a.date.localeCompare(b.date)).slice(-8);
+    return renderBarChart(rows, r => Number(r.petrolPrice || 0), r => r.date.slice(5), v => money(v));
+  }
+
+  function renderMileageChart() {
+    const rows = state.refuels.filter(r => r.status === "ended" && Number(r.actualMileage) > 0).sort((a, b) => a.date.localeCompare(b.date)).slice(-8);
+    return renderBarChart(rows, r => Number(r.actualMileage || 0), r => (r.endDate || r.date).slice(5), v => num(v, 1) + " km/L");
+  }
+
+  function renderWeeklyPetrolChart() {
+    const rows = groupByWeek().slice(0, 8).reverse();
+    return renderBarChart(rows, row => Number(row[1].workPetrolCost || 0), row => row[0].slice(5), v => money(v));
+  }
+
+  function renderWeeklyProfitChart() {
+    const rows = groupByWeek().slice(0, 8).reverse();
+    return renderBarChart(rows, row => Number(row[1].profit || 0), row => row[0].slice(5), v => money(v));
+  }
+
+  function attachAppEvents() {
+    const refuelInputs = ["petrolPrice", "fillAmount"].map(id => document.getElementById(id));
+    refuelInputs.forEach(input => input && input.addEventListener("input", updateRefuelPreview));
+
+    const dailyInputs = ["startMeter", "endMeter", "earning", "advanceAmount"].map(id => document.getElementById(id));
+    dailyInputs.forEach(input => input && input.addEventListener("input", updateDailyPreview));
+    document.getElementById("isPersonalRide")?.addEventListener("change", syncRideModeFields);
+    syncRideModeFields();
+
+    document.getElementById("refuelForm")?.addEventListener("submit", saveRefuel);
+    document.getElementById("dailyForm")?.addEventListener("submit", saveDailyLog);
+    document.getElementById("targetServiceForm")?.addEventListener("submit", saveTargetService);
+
+    document.querySelectorAll(".markFuelEndedBtn").forEach(btn => btn.addEventListener("click", markFuelEnded));
+    document.querySelectorAll(".deleteDailyBtn").forEach(btn => btn.addEventListener("click", deleteDaily));
+    document.querySelectorAll(".deleteRefuelBtn").forEach(btn => btn.addEventListener("click", deleteRefuel));
+
+    document.getElementById("exportBtn")?.addEventListener("click", exportBackup);
+    document.getElementById("importFile")?.addEventListener("change", importBackup);
+    document.getElementById("editMileageBtn")?.addEventListener("click", editMileage);
+    document.getElementById("clearLastMeterBtn")?.addEventListener("click", clearLastMeter);
+    const resetBtn = document.getElementById("resetAllBtn");
+    if (resetBtn) resetBtn.onclick = factoryResetApp;
+    document.getElementById("markServicedNowBtn")?.addEventListener("click", markServicedNow);
+    document.getElementById("installAppBtn")?.addEventListener("click", installApp);
+    document.getElementById("viewWeeklyReportBtn")?.addEventListener("click", () => showWeeklyReportModal(false));
+    document.getElementById("viewMonthlyReportBtn")?.addEventListener("click", () => showMonthlyReportModal());
+  }
+
+  function updateRefuelPreview() {
+    const price = safeNumber(document.getElementById("petrolPrice")?.value);
+    const amount = safeNumber(document.getElementById("fillAmount")?.value);
+    const liters = price > 0 ? amount / price : 0;
+    const range = liters * Number(state.mileage || 0);
+    const costPerKm = range > 0 ? amount / range : 0;
+    const box = document.getElementById("refuelPreview");
+    if (!box) return;
+    box.innerHTML = `
+      <div class="result-row"><span class="muted">Liters</span><strong>${num(liters, 2)} L</strong></div>
+      <div class="result-row"><span class="muted">Expected range</span><strong>${num(range, 1)} km</strong></div>
+      <div class="result-row"><span class="muted">Low fuel estimate</span><strong>${range ? "Ride around " + num(range, 1) + " km with this fuel" : "Enter amount"}</strong></div>
+      <div class="result-row"><span class="muted">Cost per expected km</span><strong>${money(costPerKm)}</strong></div>
+    `;
+  }
+
+  function updateDailyPreview() {
+    const start = safeNumber(document.getElementById("startMeter")?.value);
+    const end = safeNumber(document.getElementById("endMeter")?.value);
+    const type = selectedRideType();
+    const isPersonal = type === "personal";
+    const earningRaw = document.getElementById("earning")?.value?.trim() || "";
+    const earning = isPersonal ? 0 : (earningRaw === "" ? 0 : safeNumber(earningRaw));
+    const km = Math.max(0, end - start);
+    const cleanPersonalKm = isPersonal ? km : 0;
+    const workKm = isPersonal ? 0 : km;
+    const advanceRaw = document.getElementById("advanceAmount")?.value?.trim() || "";
+    const advance = isPersonal ? 0 : (advanceRaw === "" ? 0 : safeNumber(advanceRaw));
+    const price = fuelPriceForToday();
+    const mileage = Number(state.mileage || 0);
+    const liters = mileage > 0 ? km / mileage : 0;
+    const workLiters = mileage > 0 ? workKm / mileage : 0;
+    const personalLiters = mileage > 0 ? cleanPersonalKm / mileage : 0;
+    const petrolCost = liters * price;
+    const workPetrolCost = workLiters * price;
+    const personalPetrolCost = personalLiters * price;
+    const perKm = workKm > 0 ? earning / workKm : 0;
+    const receiving = earning - advance;
+    const net = receiving - workPetrolCost;
+    const box = document.getElementById("dailyPreview");
+    if (!box) return;
+    const moneyRows = isPersonal ? `
+      <div class="result-row"><span class="muted">Work earning</span><strong>Not needed for personal ride</strong></div>
+      <div class="result-row"><span class="muted">Salary receiving</span><strong>—</strong></div>
+      <div class="result-row"><span class="muted">Personal petrol cost</span><strong class="warn">${money(personalPetrolCost)}</strong></div>
+    ` : `
+      <div class="result-row"><span class="muted">Earning per work km</span><strong>${perKm ? money(perKm) + "/km" : "—"}</strong></div>
+      <div class="result-row"><span class="muted">Profit</span><strong>${money(earning)}</strong></div>
+      <div class="result-row"><span class="muted">Advance salary</span><strong class="${advance > 0 ? "warn" : ""}">${money(advance)}</strong></div>
+      <div class="result-row"><span class="muted">Salary receiving</span><strong class="${receiving >= 0 ? "good" : "bad"}">${money(receiving)}</strong></div>
+      <div class="result-row"><span class="muted">Final after work petrol</span><strong class="${net >= 0 ? "good" : "bad"}">${price ? money(net) : "—"}</strong></div>
+    `;
+    box.innerHTML = `
+      <div class="result-row"><span class="muted">Ride type</span><strong>${rideTypeLabel(type)}</strong></div>
+      <div class="result-row"><span class="muted">Total travel</span><strong>${num(km, 1)} km</strong></div>
+      <div class="result-row"><span class="muted">Work / personal km</span><strong>${num(workKm, 1)} / ${num(cleanPersonalKm, 1)} km</strong></div>
+      <div class="result-row"><span class="muted">Total petrol needed</span><strong>${num(liters, 2)} L</strong></div>
+      <div class="result-row"><span class="muted">Work petrol / personal petrol</span><strong>${money(workPetrolCost)} / ${money(personalPetrolCost)}</strong></div>
+      <div class="result-row"><span class="muted">Petrol price source</span><strong>${price ? money(price) + "/L" : "Add a refuel first"}</strong></div>
+      ${moneyRows}
+    `;
+  }
+
+  function saveRefuel(e) {
+    e.preventDefault();
+    const date = document.getElementById("refuelDate").value || todayISO();
+    const petrolPrice = safeNumber(document.getElementById("petrolPrice").value);
+    const amount = safeNumber(document.getElementById("fillAmount").value);
+    const startMeterRaw = document.getElementById("fillMeter").value;
+    const latest = currentMeter();
+    const startMeter = startMeterRaw === "" ? latest : safeNumber(startMeterRaw);
+
+    if (petrolPrice <= 0 || amount <= 0) return showToast("Enter valid petrol price and filled amount.");
+    if (startMeter !== null && startMeter < 0) return showToast("Meter reading cannot be negative.");
+
+    const liters = amount / petrolPrice;
+    state.refuels.push({
+      id: id(),
+      date,
+      petrolPrice,
+      amount,
+      liters,
+      startMeter,
+      endDate: null,
+      endMeter: null,
+      km: null,
+      actualMileage: null,
+      status: "active",
+      createdAt: new Date().toISOString()
+    });
+    state.lastFuelPrice = petrolPrice;
+    recomputeLastMeter();
+    saveState();
+    showToast(`Refuel saved: ${num(liters, 2)} L added. Expected range ${num(liters * state.mileage, 1)} km.`);
+  }
+
+  function saveDailyLog(e) {
+    e.preventDefault();
+    const date = document.getElementById("dailyDate")?.value || todayISO();
+    const startRaw = document.getElementById("startMeter")?.value?.trim() || "";
+    const endRaw = document.getElementById("endMeter")?.value?.trim() || "";
+    const rideType = selectedRideType();
+    const isPersonal = rideType === "personal";
+    const earningEl = document.getElementById("earning");
+    const advanceEl = document.getElementById("advanceAmount");
+    const earningRaw = isPersonal ? "" : (earningEl?.value?.trim() || "");
+    const advanceRaw = isPersonal ? "" : (advanceEl?.value?.trim() || "");
+    const startMeter = safeNumber(startRaw);
+    const endMeter = safeNumber(endRaw);
+    const earning = isPersonal ? 0 : (earningRaw === "" ? 0 : safeNumber(earningRaw));
+    const totalKm = endMeter - startMeter;
+    const personalKm = isPersonal ? totalKm : 0;
+    const advanceAmount = isPersonal ? 0 : (advanceRaw === "" ? 0 : safeNumber(advanceRaw));
+    const petrolPriceUsed = fuelPriceForToday();
+
+    if (!["work", "personal"].includes(rideType)) return showToast("Choose a valid ride type.");
+    if (startRaw === "" || endRaw === "") return showToast("Enter start and end meter readings.");
+    if (startMeter < 0 || endMeter < 0) return showToast("Meter reading cannot be negative.");
+    if (endMeter <= startMeter) return showToast("End meter must be higher than start meter.");
+    if (!isPersonal && earningRaw === "") return showToast("Enter work earning, or tick Personal ride.");
+    if (!isPersonal && earning < 0) return showToast("Work earning cannot be negative.");
+    if (!isPersonal && advanceAmount < 0) return showToast("Advance cannot be negative.");
+    if (!isPersonal && advanceAmount > earning) return showToast("Advance cannot be higher than today profit.");
+    if (!state.mileage || state.mileage <= 0) return showToast("Set bike mileage first.");
+
+    // Multiple entries are allowed on the same date, so work and personal rides can be saved separately.
+
+    const km = totalKm;
+    const cleanPersonalKm = isPersonal ? km : 0;
+    const workKm = isPersonal ? 0 : km;
+    const priceForMath = petrolPriceUsed > 0 ? petrolPriceUsed : 0;
+    const petrolLiters = km / state.mileage;
+    const petrolCost = petrolLiters * priceForMath;
+    const workPetrolLiters = workKm / state.mileage;
+    const personalPetrolLiters = cleanPersonalKm / state.mileage;
+    const workPetrolCost = workPetrolLiters * priceForMath;
+    const personalPetrolCost = personalPetrolLiters * priceForMath;
+
+    if (state.initialMeter === null) state.initialMeter = startMeter;
+
+    state.dailyLogs.push({
+      id: id(),
+      date,
+      rideType,
+      startMeter,
+      endMeter,
+      km,
+      workKm,
+      personalKm: cleanPersonalKm,
+      earning,
+      advanceAmount,
+      petrolPriceUsed: priceForMath,
+      petrolLiters,
+      petrolCost,
+      workPetrolLiters,
+      personalPetrolLiters,
+      workPetrolCost,
+      personalPetrolCost,
+      createdAt: new Date().toISOString()
+    });
+
+    recomputeLastMeter();
+    saveState();
+    if (isPersonal) {
+      const petrolText = priceForMath > 0 ? ` Personal petrol ${money(personalPetrolCost)}.` : " Add a refuel later to calculate petrol cost.";
+      showToast(`Personal ride saved: ${num(km, 1)} km.${petrolText}`);
+    } else {
+      const petrolText = priceForMath > 0 ? "" : " Petrol cost is ₹0 because no refuel price was found.";
+      showToast(`Work day saved: ${num(workKm, 1)} km. Earning ${earningPerKm({ earning, workKm }) ? money(earningPerKm({ earning, workKm })) + "/km" : "per km —"}.${petrolText}`);
+    }
+  }
+
+  function saveTargetService(e) {
+    e.preventDefault();
+    const targetRaw = document.getElementById("dailyTarget").value.trim();
+    const interval = safeNumber(document.getElementById("serviceIntervalKm").value);
+    const lastServiceRaw = document.getElementById("lastServiceMeter").value.trim();
+    const dailyTarget = targetRaw === "" ? null : safeNumber(targetRaw);
+    const lastServiceMeter = lastServiceRaw === "" ? null : safeNumber(lastServiceRaw);
+
+    if (dailyTarget !== null && dailyTarget < 0) return showToast("Daily target cannot be negative.");
+    if (interval <= 0) return showToast("Enter a valid service interval.");
+    if (lastServiceMeter !== null && lastServiceMeter < 0) return showToast("Last service meter cannot be negative.");
+
+    state.dailyTarget = dailyTarget && dailyTarget > 0 ? dailyTarget : null;
+    state.serviceIntervalKm = interval;
+    state.lastServiceMeter = lastServiceMeter;
+    saveState();
+    showToast("Target and service settings saved.");
+  }
+
+  function markServicedNow() {
+    const meter = currentMeter();
+    if (meter === null) return showToast("Add a meter reading first.");
+    const ok = confirm(`Mark bike serviced at ${num(meter, 1)} km?`);
+    if (!ok) return;
+    state.lastServiceMeter = meter;
+    saveState();
+    showToast("Service meter updated.");
+  }
+
+  function markFuelEnded(e) {
+    const card = e.target.closest(".active-fuel-card");
+    if (!card) return;
+    const refuel = state.refuels.find(r => r.id === card.dataset.refuelId);
+    if (!refuel) return;
+
+    const startInput = card.querySelector(".activeStartMeter").value;
+    const endInput = card.querySelector(".activeEndMeter").value;
+    const startMeter = safeNumber(startInput);
+    const endMeter = safeNumber(endInput);
+    const endDate = card.querySelector(".activeEndDate").value || todayISO();
+
+    if (startInput === "" || endInput === "") return showToast("Enter both fill meter and fuel ended meter.");
+    if (startMeter < 0 || endMeter < 0) return showToast("Meter reading cannot be negative.");
+    if (endMeter <= startMeter) return showToast("Fuel ended meter must be higher than fill meter.");
+
+    const km = endMeter - startMeter;
+    const actualMileage = refuel.liters > 0 ? km / refuel.liters : 0;
+    if (actualMileage <= 0) return showToast("Could not calculate mileage from this fuel entry.");
+
+    const oldMileage = Number(state.mileage || 0);
+    refuel.startMeter = startMeter;
+    refuel.endMeter = endMeter;
+    refuel.endDate = endDate;
+    refuel.km = km;
+    refuel.actualMileage = actualMileage;
+    refuel.status = "ended";
+
+    state.mileage = actualMileage;
+    recalcDailyFuelCosts();
+    recomputeLastMeter();
+    saveState();
+    showToast(`Fuel ended: ${num(km, 1)} km. Latest meter set to ${num(endMeter, 1)} km. Mileage updated ${oldMileage ? num(oldMileage, 1) + " → " : "to "}${num(actualMileage, 2)} km/L.`);
+  }
+
+  function deleteDaily(e) {
+    const logId = e.target.dataset.id;
+    const ok = confirm("Delete this daily log?");
+    if (!ok) return;
+    state.dailyLogs = state.dailyLogs.filter(l => l.id !== logId);
+    recomputeLastMeter();
+    saveState();
+    showToast("Daily log deleted.");
+  }
+
+  function deleteRefuel(e) {
+    const refuelId = e.target.dataset.id;
+    const ok = confirm("Delete this refuel entry?");
+    if (!ok) return;
+    state.refuels = state.refuels.filter(r => r.id !== refuelId);
+    recomputeLastMeter();
+    saveState();
+    showToast("Refuel entry deleted.");
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bike-tracker-backup-${todayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Backup exported.");
+  }
+
+  function importBackup(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (!imported || typeof imported !== "object" || !Array.isArray(imported.dailyLogs) || !Array.isArray(imported.refuels)) {
+          throw new Error("Invalid backup");
+        }
+        const ok = confirm("Import backup and replace current app data?");
+        if (!ok) return;
+        state = normalizeState({ ...defaultState(), ...imported, setupComplete: true });
+        recomputeLastMeter();
+        saveState();
+        showToast("Backup imported.");
+      } catch (err) {
+        showToast("Invalid backup file.");
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function editMileage() {
+    const existing = document.getElementById("mileageModal");
+    if (existing) existing.remove();
+
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "mileageModal";
+    modal.innerHTML = `
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mileageModalTitle">
+        <div class="modal-content">
+          <div class="badge">🏍️ Mileage settings</div>
+          <h2 id="mileageModalTitle" style="margin-top:14px;">Edit bike mileage</h2>
+          <p class="muted" style="line-height:1.55;">This updates your mileage and recalculates petrol cost in saved daily logs.</p>
+          <form id="mileageEditForm">
+            <div class="field">
+              <label for="newMileage">Bike mileage / liter</label>
+              <input id="newMileage" type="number" step="0.1" min="1" value="${state.mileage || ""}" required />
+            </div>
+            <div class="modal-actions">
+              <button class="btn secondary" id="cancelMileageEdit" type="button">Cancel</button>
+              <button class="btn" type="submit">Save mileage</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    `;
+    document.body.appendChild(modal);
+
+    const input = document.getElementById("newMileage");
+    input.focus();
+    input.select();
+
+    const close = () => modal.remove();
+    document.getElementById("cancelMileageEdit").addEventListener("click", close);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) close();
+    });
+    document.getElementById("mileageEditForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const mileage = safeNumber(input.value);
+      if (mileage <= 0) return showToast("Enter a valid mileage.");
+      state.mileage = mileage;
+      recalcDailyFuelCosts();
+      saveState();
+      close();
+      showToast("Mileage updated and summaries recalculated.");
+    });
+  }
+
+  function openReportModal(title, subtitle, content) {
+    const existing = document.getElementById("reportModal");
+    if (existing) existing.remove();
+    const modal = document.createElement("div");
+    modal.className = "modal-backdrop";
+    modal.id = "reportModal";
+    modal.innerHTML = `
+      <section class="modal-card large" role="dialog" aria-modal="true">
+        <div class="modal-content">
+          <div class="badge">📌 Report</div>
+          <h2 style="margin-top:14px;">${title}</h2>
+          <p class="muted" style="line-height:1.55;">${subtitle}</p>
+          ${content}
+          <div class="modal-actions">
+            <button class="btn" id="closeReportModal" type="button">Close</button>
+          </div>
+        </div>
+      </section>
+    `;
+    document.body.appendChild(modal);
+    const close = () => modal.remove();
+    document.getElementById("closeReportModal").addEventListener("click", close);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) close();
+    });
+  }
+
+  function showWeeklyReportModal(auto = false) {
+    const thisWeek = startOfWeek(todayISO());
+    const start = addDays(thisWeek, -7);
+    const end = addDays(thisWeek, -1);
+    openReportModal(auto ? "Monday weekly report" : "Weekly report", `${start} to ${end}`, renderReportBlock("Last week", start, end));
+  }
+
+  function showMonthlyReportModal() {
+    const today = todayISO();
+    const start = monthStart(today);
+    const end = monthEnd(today);
+    openReportModal("Monthly report", `${start} to ${end}`, renderReportBlock("This month", start, end));
+  }
+
+  function maybeShowMondayReport() {
+    const today = todayISO();
+    const d = parseDate(today);
+    if (d.getDay() !== 1) return;
+    if (state.lastWeeklyReportDate === today) return;
+    state.lastWeeklyReportDate = today;
+    saveState(true);
+    setTimeout(() => showWeeklyReportModal(true), 400);
+  }
+
+  async function installApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => {});
+      deferredInstallPrompt = null;
+      showToast("Install prompt opened.");
+    } else {
+      showToast("Use browser menu → Add to Home Screen if install prompt is not shown.");
+    }
+  }
+
+  function clearLastMeter() {
+    const ok = confirm("Clear manual last meter? Saved daily logs/refuel meters will still be used as the latest meter.");
+    if (!ok) return;
+    state.lastMeter = null;
+    state.initialMeter = null;
+    recomputeLastMeter();
+    saveState();
+    showToast("Manual last meter cleared. Saved entries still control the latest meter.");
+  }
+
+  function clearAllBrowserStorageForReset() {
+    const knownKeys = new Set([
+      STORAGE_KEY,
+      ...LEGACY_STORAGE_KEYS,
+      "premiumBikeFuelEarningsTracker_v20",
+      "premiumBikeFuelEarningsTracker_v19",
+      "premiumBikeFuelEarningsTracker_v18",
+      "premiumBikeFuelEarningsTracker_v17",
+      "premiumBikeFuelEarningsTracker_v16",
+      "premiumBikeFuelEarningsTracker_v15",
+      "premiumBikeFuelEarningsTracker_v14",
+      "premiumBikeFuelEarningsTracker_v13",
+      "premiumBikeFuelEarningsTracker_v12",
+      "premiumBikeFuelEarningsTracker_v11",
+      "premiumBikeFuelEarningsTracker_v10",
+      "premiumBikeFuelEarningsTracker_v9",
+      "premiumBikeFuelEarningsTracker_v8",
+      "premiumBikeFuelEarningsTracker_v7",
+      "premiumBikeFuelEarningsTracker_v6",
+      "premiumBikeFuelEarningsTracker_v5",
+      "premiumBikeFuelEarningsTracker_v4",
+      "premiumBikeFuelEarningsTracker_v3",
+      "premiumBikeFuelEarningsTracker_v2",
+      "premiumBikeFuelEarningsTracker_v1",
+      "premiumBikeFuelEarningsTracker",
+      "bikeFuelEarningsTracker",
+      "fuelEarningsTracker",
+      "bike_tracker_data",
+      "bikeTrackerData",
+      "fuelTrackerData",
+      "earningTrackerData"
+    ]);
+
+    const shouldRemoveKey = (key) => {
+      const lower = String(key || "").toLowerCase();
+      return knownKeys.has(key) ||
+        lower.includes("bikefuelearningstracker") ||
+        lower.includes("premiumbikefuel") ||
+        lower.includes("fueltrackerdata") ||
+        lower.includes("earningtrackerdata") ||
+        lower.includes("biketrackerdata") ||
+        lower.includes("bike_tracker_data");
+    };
+
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (key) keys.push(key);
+      }
+      [...knownKeys, ...keys].forEach(key => {
+        if (shouldRemoveKey(key)) localStorage.removeItem(key);
+      });
+    } catch (e) {}
+
+    // Do NOT clear service workers, caches, IndexedDB, sessionStorage, or all localStorage here.
+    // Clearing those can remove/break the installed/offline copy of the app itself.
+  }
+
+  function factoryResetApp(event) {
+    try {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      }
+    } catch (e) {}
+
+    clearAllBrowserStorageForReset();
+    state = defaultState();
+
+    try { document.body.classList.remove("modal-open"); } catch (e) {}
+    try { document.querySelectorAll(".modal, .modal-backdrop, dialog").forEach(el => el.remove()); } catch (e) {}
+
+    renderSetup();
+    setTimeout(() => showToast("Reset complete. Saved records are deleted. The app is fresh now."), 50);
+    return false;
+  }
+
+  function resetAll(event) {
+    return factoryResetApp(event);
+  }
+
+  window.__bikeTrackerHardReset = factoryResetApp;
+  window.__bikeTrackerFactoryReset = factoryResetApp;
+
+  render();
+})();
+</script>
+</body>
+</html>
